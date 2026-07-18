@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f0f23">
+<title>2026考研打卡系统</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg-primary: #0f0f23; --bg-secondary: #1a1a2e; --bg-tertiary: #16213e; --bg-card: #1e1e3f;
+  --text-primary: #eaeaea; --text-secondary: #a0a0b8; --text-tertiary: #6b6b8a; --text-accent: #ffd700;
+  --border: #2a2a4a; --border-light: #3a3a5a;
+  --math: #4fc3f7; --english: #ff7043; --politics: #66bb6a; --major: #ab47bc; --fitness: #ffa726;
+  --positive: #66bb6a; --warning: #ffa726; --danger: #ef5350;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3); --shadow-md: 0 4px 20px rgba(0,0,0,0.4); --shadow-lg: 0 8px 40px rgba(0,0,0,0.5);
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 20px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+body { font-family: var(--font-sans); background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+.app { max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; padding-bottom: 100px; }
+
+.header { padding: 20px 20px 16px; background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(20px); }
+.header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.header-title { font-size: 24px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.5px; }
+.header-title span { color: var(--text-accent); }
+.header-date { font-size: 13px; color: var(--text-secondary); font-weight: 500; background: var(--bg-tertiary); padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); }
+.countdown-bar { display: flex; align-items: center; gap: 16px; padding: 18px 20px; background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-card) 100%); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); border: 1px solid var(--border); }
+.countdown-main { display: flex; flex-direction: column; }
+.countdown-num { font-size: 42px; font-weight: 800; color: var(--text-accent); font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -2px; text-shadow: 0 0 20px rgba(255,215,0,0.3); }
+.countdown-label { font-size: 12px; color: var(--text-secondary); font-weight: 600; margin-top: 4px; }
+.countdown-divider { width: 1px; height: 50px; background: var(--border-light); }
+.streak-box { display: flex; align-items: center; gap: 10px; }
+.streak-icon { font-size: 32px; line-height: 1; }
+.streak-info { display: flex; flex-direction: column; }
+.streak-current { font-size: 18px; font-weight: 700; color: var(--text-primary); }
+.streak-longest { font-size: 11px; color: var(--text-tertiary); font-weight: 500; margin-top: 2px; }
+
+.phase-banner { margin: 0 20px 16px; padding: 18px 20px; background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-card) 100%); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); position: relative; overflow: hidden; border: 1px solid var(--border); }
+.phase-banner::before { content: ''; position: absolute; top: 0; left: 0; width: 5px; height: 100%; background: linear-gradient(180deg, var(--text-accent) 0%, #ff8c00 100%); border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
+.phase-name { font-size: 16px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; }
+.phase-desc { font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.5; }
+.phase-progress { display: flex; align-items: center; gap: 10px; }
+.phase-bar-bg { flex: 1; height: 10px; background: var(--bg-primary); border-radius: 5px; overflow: hidden; }
+.phase-bar-fill { height: 100%; background: linear-gradient(90deg, var(--text-accent), #ff8c00); border-radius: 5px; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+.phase-bar-fill::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 30px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3)); }
+.phase-days { font-size: 13px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; min-width: 90px; text-align: right; }
+.phase-hours { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.phase-hour-tag { font-size: 11px; padding: 4px 10px; border-radius: 12px; background: var(--bg-primary); color: var(--text-secondary); border: 1px solid var(--border); font-weight: 600; }
+
+.tab-bar { display: flex; padding: 0 16px; gap: 4px; position: sticky; top: 0; z-index: 99; background: var(--bg-primary); padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.tab-btn { flex: 1; padding: 10px 0; font-size: 13px; font-weight: 600; color: var(--text-tertiary); background: none; border: none; cursor: pointer; position: relative; transition: all 0.25s; border-radius: var(--radius-md); }
+.tab-btn:hover { color: var(--text-secondary); background: var(--bg-secondary); }
+.tab-btn.active { color: var(--text-primary); background: var(--bg-tertiary); border: 1px solid var(--border-light); }
+
+.content { padding: 12px 16px 100px; display: none; animation: fadeIn 0.3s; }
+.content.active { display: block; }
+.section-title { font-size: 18px; font-weight: 800; color: var(--text-primary); margin: 24px 0 16px; letter-spacing: -0.3px; display: flex; align-items: center; gap: 8px; }
+.section-title:first-child { margin-top: 8px; }
+.section-title::before { content: ''; width: 4px; height: 20px; background: var(--text-accent); border-radius: 2px; }
+
+.task-card { background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 100%); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 12px; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+.task-card:active { transform: scale(0.98); }
+.task-card.completed { border-color: var(--positive); background: linear-gradient(135deg, rgba(102,187,106,0.08) 0%, var(--bg-card) 100%); }
+.task-card.partial { border-color: var(--warning); background: linear-gradient(135deg, rgba(255,167,38,0.08) 0%, var(--bg-card) 100%); }
+.task-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--subject-color, var(--text-tertiary)); border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
+.task-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; padding-left: 4px; }
+.task-subject-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--subject-color, var(--text-secondary)); background: color-mix(in srgb, var(--subject-color, var(--text-tertiary)) 15%, transparent); padding: 4px 12px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--subject-color, var(--text-tertiary)) 25%, transparent); }
+.task-time-badge { font-size: 12px; color: var(--text-accent); font-weight: 700; background: rgba(255,215,0,0.1); padding: 4px 12px; border-radius: 20px; border: 1px solid rgba(255,215,0,0.2); }
+.task-content { font-size: 15px; font-weight: 700; color: var(--text-primary); line-height: 1.6; margin-bottom: 10px; padding-left: 4px; }
+.task-note { font-size: 12px; color: var(--text-secondary); margin-bottom: 14px; padding: 10px 14px; background: var(--bg-primary); border-radius: var(--radius-md); border-left: 3px solid var(--text-accent); display: flex; align-items: center; gap: 6px; line-height: 1.5; }
+.task-actions { display: flex; gap: 10px; align-items: center; padding-left: 4px; }
+.check-btn { flex: 1; padding: 12px 0; border-radius: var(--radius-md); border: 2px solid var(--border); background: var(--bg-primary); font-size: 14px; font-weight: 700; color: var(--text-secondary); cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.3px; }
+.check-btn:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+.check-btn.checked { background: linear-gradient(135deg, var(--positive), #43a047); border-color: var(--positive); color: #fff; box-shadow: 0 4px 12px rgba(102,187,106,0.3); }
+.check-btn.partial { background: linear-gradient(135deg, var(--warning), #f57c00); border-color: var(--warning); color: #fff; box-shadow: 0 4px 12px rgba(255,167,38,0.3); }
+.hours-input { width: 70px; padding: 10px; border: 2px solid var(--border); border-radius: var(--radius-md); font-size: 14px; text-align: center; font-weight: 700; color: var(--text-primary); background: var(--bg-primary); font-family: var(--font-sans); transition: all 0.2s; }
+.hours-input:focus { outline: none; border-color: var(--text-accent); box-shadow: 0 0 0 3px rgba(255,215,0,0.1); }
+
+.schedule-card { background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-card) 100%); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 16px; border: 1px solid var(--border); }
+.schedule-title { font-size: 14px; font-weight: 700; color: var(--text-accent); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+.schedule-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.schedule-item:last-child { border-bottom: none; }
+.schedule-time { font-size: 13px; font-weight: 700; color: var(--text-accent); min-width: 80px; }
+.schedule-content { font-size: 13px; color: var(--text-secondary); flex: 1; }
+.schedule-subject { font-size: 11px; padding: 3px 10px; border-radius: 10px; background: var(--bg-primary); color: var(--text-tertiary); font-weight: 600; }
+
+.overall-progress { background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 100%); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+.overall-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.overall-label { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.overall-percent { font-size: 32px; font-weight: 800; color: var(--text-accent); font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+.overall-bar { height: 14px; background: var(--bg-primary); border-radius: 7px; overflow: hidden; margin-bottom: 16px; }
+.overall-bar-fill { height: 100%; background: linear-gradient(90deg, var(--text-accent), #ff8c00); border-radius: 7px; transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+.overall-bar-fill::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 40px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3)); }
+.overall-detail { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+.progress-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.progress-card { background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 100%); border-radius: var(--radius-lg); padding: 20px 16px; text-align: center; position: relative; overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--border); transition: transform 0.2s; }
+.progress-card:active { transform: scale(0.96); }
+.progress-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: var(--subject-color, var(--text-tertiary)); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.progress-card-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--subject-color, var(--text-tertiary)); margin-bottom: 10px; }
+.progress-card-value { font-size: 32px; font-weight: 800; color: var(--text-primary); font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: -1px; }
+.progress-card-unit { font-size: 12px; color: var(--text-secondary); margin-top: 6px; font-weight: 500; }
+.progress-card-bar { margin-top: 14px; height: 6px; background: var(--bg-primary); border-radius: 3px; overflow: hidden; }
+.progress-card-bar-fill { height: 100%; background: var(--subject-color, var(--text-tertiary)); border-radius: 3px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+
+.stats-card { background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 100%); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+.stats-title { font-size: 13px; font-weight: 700; color: var(--text-secondary); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
+.heatmap-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.heatmap-cell { aspect-ratio: 1; border-radius: 6px; background: var(--bg-primary); transition: transform 0.15s, box-shadow 0.15s; cursor: pointer; border: 1px solid var(--border); }
+.heatmap-cell:hover { transform: scale(1.15); box-shadow: var(--shadow-md); z-index: 10; position: relative; }
+.heatmap-cell.level-1 { background: color-mix(in srgb, var(--positive) 25%, var(--bg-primary)); border-color: color-mix(in srgb, var(--positive) 40%, var(--border)); }
+.heatmap-cell.level-2 { background: color-mix(in srgb, var(--positive) 50%, var(--bg-primary)); border-color: color-mix(in srgb, var(--positive) 60%, var(--border)); }
+.heatmap-cell.level-3 { background: color-mix(in srgb, var(--positive) 75%, var(--bg-primary)); border-color: color-mix(in srgb, var(--positive) 80%, var(--border)); }
+.heatmap-cell.level-4 { background: var(--positive); border-color: #43a047; }
+.heatmap-cell.today { box-shadow: 0 0 0 2.5px var(--text-accent); }
+.heatmap-legend { display: flex; align-items: center; gap: 6px; margin-top: 14px; justify-content: flex-end; }
+.heatmap-legend span { font-size: 11px; color: var(--text-tertiary); font-weight: 500; }
+.legend-box { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border); }
+
+.chart-bars { display: flex; align-items: flex-end; gap: 10px; height: 160px; padding-top: 24px; }
+.chart-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.chart-bar { width: 100%; border-radius: 8px 8px 0 0; min-height: 4px; transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+.chart-bar-value { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: 700; color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chart-bar-label { font-size: 12px; color: var(--text-tertiary); font-weight: 600; }
+
+.subject-time-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.subject-time-row:last-child { margin-bottom: 0; }
+.subject-time-icon { font-size: 20px; width: 28px; text-align: center; }
+.subject-time-info { flex: 1; }
+.subject-time-header { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--text-primary); }
+.subject-time-bar-bg { height: 8px; background: var(--bg-primary); border-radius: 4px; overflow: hidden; }
+.subject-time-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+
+.cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; padding: 0 4px; }
+.cal-nav-btn { width: 40px; height: 40px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--bg-secondary); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-primary); font-weight: 700; transition: all 0.2s; }
+.cal-nav-btn:active { background: var(--bg-tertiary); }
+.cal-month { font-size: 17px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.3px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-weekday { text-align: center; font-size: 11px; font-weight: 700; color: var(--text-tertiary); padding: 10px 0; text-transform: uppercase; letter-spacing: 1px; }
+.cal-day { aspect-ratio: 1; border-radius: var(--radius-md); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: var(--text-primary); background: var(--bg-secondary); cursor: pointer; transition: all 0.15s; position: relative; border: 1px solid var(--border); min-height: 44px; }
+.cal-day:hover { border-color: var(--text-secondary); transform: scale(1.05); }
+.cal-day.other-month { color: var(--text-tertiary); background: transparent; border-color: transparent; }
+.cal-day.today { border-color: var(--text-accent); font-weight: 800; background: var(--bg-primary); box-shadow: 0 0 10px rgba(255,215,0,0.1); }
+.cal-day.checked { background: color-mix(in srgb, var(--positive) 15%, var(--bg-secondary)); color: var(--positive); font-weight: 700; }
+.cal-day.partial { background: color-mix(in srgb, var(--warning) 15%, var(--bg-secondary)); color: var(--warning); }
+.cal-day-dot { width: 5px; height: 5px; border-radius: 50%; margin-top: 3px; }
+.cal-day.checked .cal-day-dot { background: var(--positive); }
+.cal-day.partial .cal-day-dot { background: var(--warning); }
+
+.settings-group { margin-bottom: 24px; }
+.settings-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-tertiary); margin-bottom: 12px; padding: 0 4px; }
+.settings-item { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 100%); border-radius: var(--radius-lg); margin-bottom: 10px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+.settings-item-label { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.settings-btn { padding: 10px 18px; border-radius: var(--radius-md); border: 2px solid var(--border); background: var(--bg-primary); font-size: 13px; font-weight: 700; color: var(--text-primary); cursor: pointer; transition: all 0.2s; font-family: var(--font-sans); }
+.settings-btn:hover { border-color: var(--text-accent); color: var(--text-accent); }
+.settings-btn.danger { border-color: var(--danger); color: var(--danger); }
+.settings-btn.danger:hover { background: color-mix(in srgb, var(--danger) 10%, var(--bg-primary)); }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 200; display: none; align-items: flex-end; justify-content: center; animation: fadeIn 0.2s; }
+.modal-overlay.show { display: flex; }
+.modal-sheet { background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%); border-radius: var(--radius-xl) var(--radius-xl) 0 0; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; padding: 24px 20px 40px; animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1); border-top: 1px solid var(--border); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-title { font-size: 18px; font-weight: 800; color: var(--text-primary); }
+.modal-close { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg-tertiary); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); transition: all 0.2s; }
+.modal-close:hover { background: var(--border-light); color: var(--text-primary); }
+.modal-body { font-size: 14px; color: var(--text-secondary); line-height: 1.7; }
+.modal-task-item { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.modal-task-item:last-child { border-bottom: none; }
+.modal-task-status { font-size: 18px; width: 28px; text-align: center; }
+.modal-task-name { font-size: 14px; font-weight: 600; color: var(--text-primary); flex: 1; }
+.modal-task-hours { font-size: 13px; color: var(--text-tertiary); font-weight: 500; }
+
+.toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(20px); background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-card)); color: var(--text-primary); padding: 14px 28px; border-radius: var(--radius-xl); font-size: 14px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); z-index: 1000; white-space: nowrap; box-shadow: var(--shadow-lg); letter-spacing: 0.3px; border: 1px solid var(--border-light); }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes slideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+.slide-in { animation: slideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards; opacity: 0; }
+.pulse { animation: pulse 2s infinite; }
+
+[data-subject="math"] { --subject-color: var(--math); }
+[data-subject="english"] { --subject-color: var(--english); }
+[data-subject="politics"] { --subject-color: var(--politics); }
+[data-subject="major"] { --subject-color: var(--major); }
+[data-subject="fitness"] { --subject-color: var(--fitness); }
+::-webkit-scrollbar { width: 0; height: 0; }
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-tertiary); }
+.empty-state-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state-text { font-size: 14px; font-weight: 500; }
+
+.summary-card { background: linear-gradient(135deg, var(--bg-tertiary) 0%, var(--bg-card) 100%); border-radius: var(--radius-lg); padding: 16px 20px; margin-bottom: 16px; border: 1px solid var(--border); }
+.summary-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.summary-row:last-child { border-bottom: none; }
+.summary-label { font-size: 13px; color: var(--text-secondary); }
+.summary-value { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="header-title">2026考研<span>打卡</span></div>
+      <div class="header-date" id="headerDate">7月19日 周六</div>
+    </div>
+    <div class="countdown-bar">
+      <div class="countdown-main">
+        <div class="countdown-num" id="countdownDays">154</div>
+        <div class="countdown-label">距考研还有</div>
+      </div>
+      <div class="countdown-divider"></div>
+      <div class="streak-box">
+        <div class="streak-icon">&#128293;</div>
+        <div class="streak-info">
+          <div class="streak-current" id="streakCurrent">连续 0 天</div>
+          <div class="streak-longest" id="streakLongest">最长 0 天</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase-banner" id="phaseBanner">
+    <div class="phase-name" id="phaseName">数学冲刺期</div>
+    <div class="phase-desc" id="phaseDesc">数学三科一轮全部完成（每日并行）</div>
+    <div class="phase-progress">
+      <div class="phase-bar-bg"><div class="phase-bar-fill" id="phaseBar" style="width:0%"></div></div>
+      <span class="phase-days" id="phaseDays">Day 1 / 28</span>
+    </div>
+    <div class="phase-hours" id="phaseHours"></div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="today">今日任务</button>
+    <button class="tab-btn" data-tab="progress">学习进度</button>
+    <button class="tab-btn" data-tab="stats">统计分析</button>
+    <button class="tab-btn" data-tab="calendar">打卡日历</button>
+    <button class="tab-btn" data-tab="settings">设置</button>
+  </div>
+
+  <div class="content active" id="tab-today">
+    <div class="section-title">今日任务清单</div>
+    <div id="todayTasks"></div>
+    <div class="section-title">今日时间表</div>
+    <div class="schedule-card" id="scheduleCard"></div>
+    <div class="section-title">今日学习概要</div>
+    <div class="summary-card" id="summaryCard"></div>
+  </div>
+
+  <div class="content" id="tab-progress">
+    <div class="section-title">整体进度</div>
+    <div class="overall-progress">
+      <div class="overall-header">
+        <span class="overall-label">考研备战总进度</span>
+        <span class="overall-percent" id="overallPercent">0%</span>
+      </div>
+      <div class="overall-bar"><div class="overall-bar-fill" id="overallBar" style="width:0%"></div></div>
+      <div class="overall-detail">
+        <span id="overallDetail">已学 0 天 / 共 154 天</span>
+        <span id="overallHours">累计 0 小时</span>
+      </div>
+    </div>
+    <div class="section-title">各科进度</div>
+    <div class="progress-grid" id="progressGrid"></div>
+    <div class="section-title">阶段完成度</div>
+    <div id="phaseProgressList"></div>
+  </div>
+
+  <div class="content" id="tab-stats">
+    <div class="section-title">打卡热力图</div>
+    <div class="stats-card">
+      <div class="stats-title">近30天学习强度</div>
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+      <div class="heatmap-legend">
+        <span>少</span>
+        <div class="legend-box" style="background:var(--bg-primary);border-color:var(--border)"></div>
+        <div class="legend-box" style="background:color-mix(in srgb,var(--positive)30%,var(--bg-primary));border-color:color-mix(in srgb,var(--positive)40%,var(--border))"></div>
+        <div class="legend-box" style="background:color-mix(in srgb,var(--positive)55%,var(--bg-primary));border-color:color-mix(in srgb,var(--positive)60%,var(--border))"></div>
+        <div class="legend-box" style="background:color-mix(in srgb,var(--positive)80%,var(--bg-primary));border-color:color-mix(in srgb,var(--positive)85%,var(--border))"></div>
+        <div class="legend-box" style="background:var(--positive);border-color:#43a047"></div>
+        <span>多</span>
+      </div>
+    </div>
+    <div class="section-title">本周学习时长</div>
+    <div class="stats-card">
+      <div class="chart-bars" id="weekChart"></div>
+    </div>
+    <div class="section-title">科目时间分配</div>
+    <div class="stats-card" id="subjectTimeCard"></div>
+  </div>
+
+  <div class="content" id="tab-calendar">
+    <div class="section-title">打卡日历</div>
+    <div class="cal-header">
+      <button class="cal-nav-btn" id="calPrev">&#8249;</button>
+      <div class="cal-month" id="calMonth">2026年7月</div>
+      <button class="cal-nav-btn" id="calNext">&#8250;</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+
+  <div class="content" id="tab-settings">
+    <div class="section-title">数据管理</div>
+    <div class="settings-group">
+      <div class="settings-label">数据备份</div>
+      <div class="settings-item">
+        <span class="settings-item-label">导出打卡数据</span>
+        <button class="settings-btn" id="btnExport">导出 JSON</button>
+      </div>
+      <div class="settings-item">
+        <span class="settings-item-label">导入打卡数据</span>
+        <button class="settings-btn" id="btnImport">选择文件</button>
+        <input type="file" id="fileImport" accept=".json" style="display:none">
+      </div>
+    </div>
+    <div class="settings-group">
+      <div class="settings-label">演示数据</div>
+      <div class="settings-item">
+        <span class="settings-item-label">生成示例数据（测试用）</span>
+        <button class="settings-btn" id="btnDemo">生成</button>
+      </div>
+    </div>
+    <div class="settings-group">
+      <div class="settings-label">危险操作</div>
+      <div class="settings-item">
+        <span class="settings-item-label">清空所有数据</span>
+        <button class="settings-btn danger" id="btnClear">清空</button>
+      </div>
+    </div>
+    <div class="section-title">关于</div>
+    <div class="summary-card">
+      <div class="summary-row"><span class="summary-label">应用版本</span><span class="summary-value">v2.0</span></div>
+      <div class="summary-row"><span class="summary-label">考试日期</span><span class="summary-value">2026年12月25日</span></div>
+      <div class="summary-row"><span class="summary-label">备考天数</span><span class="summary-value">154天</span></div>
+      <div class="summary-row"><span class="summary-label">离线支持</span><span class="summary-value" style="color:var(--positive)">完全支持</span></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">打卡详情</div>
+        <button class="modal-close" id="modalClose">&#215;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+// ==================== 配置数据 ====================
+const EXAM_DATE = '2026-12-25';
+const START_DATE = '2026-07-19';
+
+const PHASES = [
+  { id: 'math-sprint', name: '数学冲刺期', start: '2026-07-19', end: '2026-08-15', days: 28,
+    desc: '数学三科一轮全部完成（每日并行）', hours: { math: 6, english: 0.5, politics: 0, major: 0, fitness: 1 } },
+  { id: 'strengthen', name: '强化整合期', start: '2026-08-16', end: '2026-09-30', days: 46,
+    desc: '数学二轮+英语阅读+政治开始+专业课入门', hours: { math: 4, english: 2, politics: 1, major: 1.5, fitness: 1 } },
+  { id: 'real-exam', name: '真题突破期', start: '2026-10-01', end: '2026-10-31', days: 31,
+    desc: '全科真题精刷', hours: { math: 3, english: 2, politics: 1, major: 2, fitness: 1 } },
+  { id: 'mock-exam', name: '冲刺模考期', start: '2026-11-01', end: '2026-11-30', days: 30,
+    desc: '模拟考试+查漏补缺', hours: { math: 3, english: 2, politics: 1.5, major: 2, fitness: 1 } },
+  { id: 'final', name: '最后押题期', start: '2026-12-01', end: '2026-12-20', days: 20,
+    desc: '押题背诵+心态调整', hours: { math: 3, english: 1.5, politics: 3, major: 1.5, fitness: 0.5 } }
+];
+
+const MATH_28DAYS = [
+  { day:1, calc:'导数应用', linear:'特征值概念', prob:'随机事件与概率', note:'三科并行第一天' },
+  { day:2, calc:'微分中值定理', linear:'特征值计算', prob:'条件概率', note:'高数难点' },
+  { day:3, calc:'泰勒公式+洛必达', linear:'特征向量', prob:'全概率+贝叶斯', note:'' },
+  { day:4, calc:'不定积分概念', linear:'相似矩阵', prob:'一维随机变量概念', note:'' },
+  { day:5, calc:'换元积分法', linear:'相似对角化', prob:'离散型分布', note:'' },
+  { day:6, calc:'分部积分法', linear:'实对称矩阵', prob:'连续型分布', note:'' },
+  { day:7, calc:'定积分概念', linear:'二次型概念', prob:'常用分布', note:'' },
+  { day:8, calc:'定积分计算', linear:'二次型标准化', prob:'随机变量函数分布', note:'' },
+  { day:9, calc:'定积分应用', linear:'正定二次型', prob:'二维随机变量概念', note:'线代收尾' },
+  { day:10, calc:'反常积分', linear:'线代总复习', prob:'二维离散型分布', note:'线代一轮完成！' },
+  { day:11, calc:'积分总结+错题', linear:'刷题巩固', prob:'二维连续型分布', note:'' },
+  { day:12, calc:'多元函数概念', linear:'刷题巩固', prob:'边缘分布+条件分布', note:'' },
+  { day:13, calc:'偏导数', linear:'刷题巩固', prob:'独立性', note:'' },
+  { day:14, calc:'全微分', linear:'刷题巩固', prob:'二维随机变量函数', note:'' },
+  { day:15, calc:'多元复合函数', linear:'刷题巩固', prob:'数学期望', note:'' },
+  { day:16, calc:'隐函数求导', linear:'刷题巩固', prob:'方差', note:'' },
+  { day:17, calc:'多元函数极值', linear:'刷题巩固', prob:'协方差+相关系数', note:'' },
+  { day:18, calc:'二重积分概念', linear:'刷题巩固', prob:'大数定律', note:'' },
+  { day:19, calc:'二重积分计算', linear:'刷题巩固', prob:'中心极限定理', note:'' },
+  { day:20, calc:'常数项级数', linear:'刷题巩固', prob:'统计概念', note:'' },
+  { day:21, calc:'幂级数', linear:'刷题巩固', prob:'三大分布', note:'' },
+  { day:22, calc:'微分方程概念', linear:'刷题巩固', prob:'参数估计(矩估计)', note:'' },
+  { day:23, calc:'一阶微分方程', linear:'刷题巩固', prob:'参数估计(最大似然)', note:'' },
+  { day:24, calc:'高阶微分方程', linear:'刷题巩固', prob:'估计量评价', note:'' },
+  { day:25, calc:'向量代数', linear:'刷题巩固', prob:'假设检验概念', note:'' },
+  { day:26, calc:'空间解析几何', linear:'综合题', prob:'假设检验方法', note:'' },
+  { day:27, calc:'曲线积分', linear:'综合题', prob:'概率总复习', note:'高数收尾' },
+  { day:28, calc:'曲面积分→总复习', linear:'线代总复习', prob:'概率总复习', note:'一轮全部完成！' }
+];
+
+const SUBJECTS = {
+  math: { name: '数学三', color: '#4fc3f7', icon: 'M', targetHours: 500 },
+  english: { name: '英语一', color: '#ff7043', icon: 'E', targetHours: 300 },
+  politics: { name: '政治', color: '#66bb6a', icon: 'P', targetHours: 200 },
+  major: { name: '专业课', color: '#ab47bc', icon: 'S', targetHours: 250 },
+  fitness: { name: '健身', color: '#ffa726', icon: 'F', targetHours: 100 }
+};
+
+// ==================== 工具函数 ====================
+function fmtDate(d) { 
+  const pad = n => String(n).padStart(2,'0'); 
+  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); 
+}
+
+function parseDate(s) { 
+  const parts = s.split('-');
+  return new Date(parseInt(parts[0]), parseInt(parts[1])-1, parseInt(parts[2])); 
+}
+
+function daysBetween(a, b) { 
+  const da = parseDate(a);
+  const db = parseDate(b);
+  return Math.round((db - da) / 86400000); 
+}
+
+function todayStr() { return fmtDate(new Date()); }
+
+function getCurrentPhase(dateStr) {
+  for (const p of PHASES) { 
+    if (dateStr >= p.start && dateStr <= p.end) return p; 
+  }
+  if (dateStr < PHASES[0].start) return PHASES[0];
+  return PHASES[PHASES.length - 1];
+}
+
+function getPhaseDay(dateStr, phase) { 
+  const days = daysBetween(phase.start, dateStr) + 1;
+  return Math.max(1, Math.min(days, phase.days));
+}
+
+// ==================== 存储 ====================
+const Storage = {
+  prefix: 'ky26_',
+  get(key) { 
+    try { 
+      const v = localStorage.getItem(this.prefix + key); 
+      return v ? JSON.parse(v) : null; 
+    } catch(e) { return null; } 
+  },
+  set(key, val) { localStorage.setItem(this.prefix + key, JSON.stringify(val)); },
+  remove(key) { localStorage.removeItem(this.prefix + key); },
+  getCheckins() { return this.get('checkins') || {}; },
+  setCheckins(val) { this.set('checkins', val); },
+  getProgress() { return this.get('progress') || { math:{hours:0}, english:{hours:0}, politics:{hours:0}, major:{hours:0}, fitness:{hours:0} }; },
+  setProgress(val) { this.set('progress', val); },
+  getStreaks() { return this.get('streaks') || { current:0, longest:0, last:'' }; },
+  setStreaks(val) { this.set('streaks', val); },
+  clearAll() { ['checkins','progress','streaks'].forEach(k => this.remove(k)); }
+};
+
+// ==================== 任务生成 ====================
+function getTodayTasks(dateStr) {
+  const phase = getCurrentPhase(dateStr);
+  const tasks = [];
+  const dayNum = getPhaseDay(dateStr, phase);
+
+  if (phase.id === 'math-sprint') {
+    const dayIdx = Math.max(0, Math.min(dayNum - 1, MATH_28DAYS.length - 1));
+    const plan = MATH_28DAYS[dayIdx];
+    if (plan) {
+      tasks.push({ id:'math-calc', subject:'math', subSubject:'高数', content:plan.calc, hours:2.5, note:plan.note || '武忠祥高数' });
+      tasks.push({ id:'math-linear', subject:'math', subSubject:'线代', content:plan.linear, hours:1.5, note:'李永乐线代' });
+      tasks.push({ id:'math-prob', subject:'math', subSubject:'概率', content:plan.prob, hours:1.5, note:'张宇概率' });
+    } else {
+      tasks.push({ id:'math-calc', subject:'math', subSubject:'高数', content:'高数复习', hours:2.5, note:'武忠祥高数' });
+      tasks.push({ id:'math-linear', subject:'math', subSubject:'线代', content:'线代复习', hours:1.5, note:'李永乐线代' });
+      tasks.push({ id:'math-prob', subject:'math', subSubject:'概率', content:'概率复习', hours:1.5, note:'张宇概率' });
+    }
+    tasks.push({ id:'math-practice', subject:'math', subSubject:'刷题', content:'数学刷题/错题整理', hours:1.5, note:'高数导数题+线代特征值' });
+    tasks.push({ id:'english-words', subject:'english', subSubject:'单词', content:'背单词 50-80 个', hours:0.5, note:'红宝书/墨墨背单词' });
+    tasks.push({ id:'fitness', subject:'fitness', subSubject:'健身', content:'力量/有氧训练', hours:1, note:'16:30-17:30' });
+  } else if (phase.id === 'strengthen') {
+    const isEarly = dateStr < '2026-09-01';
+    tasks.push({ id:'math-1', subject:'math', subSubject:'数学', content:'数学二轮强化（660/880题）', hours:2, note:'上午深度学习' });
+    tasks.push({ id:'math-2', subject:'math', subSubject:'数学', content:'数学强化班课程', hours:2, note:'上午深度学习' });
+    if (isEarly) {
+      tasks.push({ id:'english-read', subject:'english', subSubject:'阅读', content:'语法长难句', hours:1, note:'田静句句真研' });
+      tasks.push({ id:'english-words', subject:'english', subSubject:'单词', content:'单词一轮收尾', hours:0.5, note:'碎片时间' });
+    } else {
+      tasks.push({ id:'english-read', subject:'english', subSubject:'阅读', content:'英语阅读方法论+早年真题', hours:1.5, note:'唐迟阅读+2005-2010' });
+      tasks.push({ id:'english-words', subject:'english', subSubject:'单词', content:'单词复习', hours:0.5, note:'碎片时间' });
+    }
+    if (!isEarly) {
+      tasks.push({ id:'politics', subject:'politics', subSubject:'政治', content:'马原+史纲（徐涛强化班）', hours:1, note:'晚上 | 重在理解' });
+      tasks.push({ id:'major', subject:'major', subSubject:'专业课', content:'会计学基础通读+框架', hours:1.5, note:'理解为主 | 建立知识框架' });
+    }
+    tasks.push({ id:'fitness', subject:'fitness', subSubject:'健身', content:'力量/有氧训练', hours:1, note:'16:30-17:30' });
+  } else if (phase.id === 'real-exam') {
+    const dayOffset = Math.max(0, dayNum - 1);
+    const mathYear = Math.min(2015, 2005 + Math.floor(dayOffset * 11 / 31));
+    const engYear = Math.min(2010, 2005 + Math.floor(dayOffset * 6 / 31));
+    tasks.push({ id:'math-exam', subject:'math', subSubject:'真题', content:'数学真题套卷(' + mathYear + ')', hours:3, note:'限时模拟 | 3小时' });
+    tasks.push({ id:'english-exam', subject:'english', subSubject:'真题', content:'英语真题阅读(' + engYear + ')', hours:2, note:'精读 | 分析错误选项' });
+    tasks.push({ id:'politics-1', subject:'politics', subSubject:'政治', content:'毛中特+思修+1000题', hours:1, note:'建立框架' });
+    tasks.push({ id:'major-1', subject:'major', subSubject:'专业课', content:'中级会计+公司财务学', hours:2, note:'掌握核心概念 | 会计分录' });
+    tasks.push({ id:'fitness', subject:'fitness', subSubject:'健身', content:'力量/有氧训练', hours:1, note:'' });
+  } else if (phase.id === 'mock-exam') {
+    tasks.push({ id:'math-mock', subject:'math', subSubject:'模拟', content:'合工大/李林模拟卷', hours:3, note:'回归基础 | 查漏补缺' });
+    tasks.push({ id:'english-essay', subject:'english', subSubject:'作文', content:'作文模板+真题(2011-2018)', hours:2, note:'王江涛/潘赟' });
+    tasks.push({ id:'politics-x8', subject:'politics', subSubject:'肖八', content:'肖八选择题+时政热点', hours:1.5, note:'选择30+ | 吃透肖八' });
+    tasks.push({ id:'major-mock', subject:'major', subSubject:'模拟', content:'真题+模拟题', hours:2, note:'每天10道计算' });
+    tasks.push({ id:'fitness', subject:'fitness', subSubject:'健身', content:'力量/有氧训练', hours:1, note:'' });
+  } else {
+    tasks.push({ id:'math-final', subject:'math', subSubject:'押题', content:'李林6+4/张宇4+公式回顾', hours:3, note:'公式定理回顾' });
+    tasks.push({ id:'english-final', subject:'english', subSubject:'冲刺', content:'作文背诵+保持阅读', hours:1.5, note:'留2套模考' });
+    tasks.push({ id:'politics-x4', subject:'politics', subSubject:'肖四', content:'肖四全部背诵！', hours:3, note:'重中之重！全部背诵！' });
+    tasks.push({ id:'major-final', subject:'major', subSubject:'冲刺', content:'重点回顾+查漏补缺', hours:1.5, note:'名词解释+简答' });
+    tasks.push({ id:'fitness', subject:'fitness', subSubject:'健身', content:'轻度运动/休息', hours:0.5, note:'保持状态' });
+  }
+  return tasks;
+}
+
+function getSchedule(dateStr) {
+  const phase = getCurrentPhase(dateStr);
+  if (phase.id === 'math-sprint') {
+    return [
+      { time: '08:00-09:30', content: '高等数学（武忠祥）', subject: 'math', duration: '90min' },
+      { time: '09:30-09:45', content: '休息 & 放松', subject: 'rest', duration: '15min' },
+      { time: '09:45-11:15', content: '高等数学（武忠祥）', subject: 'math', duration: '90min' },
+      { time: '11:15-13:00', content: '午餐 & 午休', subject: 'rest', duration: '105min' },
+      { time: '13:00-14:30', content: '线性代数（李永乐）', subject: 'math', duration: '90min' },
+      { time: '14:30-14:45', content: '休息 & 放松', subject: 'rest', duration: '15min' },
+      { time: '14:45-16:15', content: '概率论（张宇）', subject: 'math', duration: '90min' },
+      { time: '16:15-16:30', content: '准备 & 更衣', subject: 'rest', duration: '15min' },
+      { time: '16:30-17:30', content: '健身时间', subject: 'fitness', duration: '60min' },
+      { time: '17:30-17:45', content: '洗澡 & 休息', subject: 'rest', duration: '15min' },
+      { time: '17:45-19:00', content: '数学刷题/错题', subject: 'math', duration: '75min' },
+      { time: '19:00-19:30', content: '背单词', subject: 'english', duration: '30min' },
+      { time: '19:30-20:00', content: '背书时间', subject: 'math', duration: '30min' },
+      { time: '20:00-21:00', content: '自由复习', subject: 'review', duration: '60min' }
+    ];
+  } else {
+    return [
+      { time: '08:00-09:30', content: '数学二轮（660/880题）', subject: 'math', duration: '90min' },
+      { time: '09:30-09:45', content: '休息 & 放松', subject: 'rest', duration: '15min' },
+      { time: '09:45-11:15', content: '数学二轮（强化班）', subject: 'math', duration: '90min' },
+      { time: '11:15-13:00', content: '午餐 & 午休', subject: 'rest', duration: '105min' },
+      { time: '13:00-14:30', content: '英语阅读/长难句', subject: 'english', duration: '90min' },
+      { time: '14:30-14:45', content: '休息 & 放松', subject: 'rest', duration: '15min' },
+      { time: '14:45-16:15', content: '专业课（会计学基础）', subject: 'major', duration: '90min' },
+      { time: '16:15-16:30', content: '准备 & 更衣', subject: 'rest', duration: '15min' },
+      { time: '16:30-17:30', content: '健身时间', subject: 'fitness', duration: '60min' },
+      { time: '17:30-17:45', content: '洗澡 & 休息', subject: 'rest', duration: '15min' },
+      { time: '17:45-19:00', content: '政治（马原/史纲）', subject: 'politics', duration: '75min' },
+      { time: '19:00-20:00', content: '背书时间', subject: 'review', duration: '60min' },
+      { time: '20:00-21:00', content: '自由复习', subject: 'review', duration: '60min' }
+    ];
+  }
+}
+
+// ==================== UI 渲染 ====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function openModal(title, html) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+
+function renderHeader() {
+  const now = new Date();
+  const exam = parseDate(EXAM_DATE);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const daysLeft = Math.ceil((exam - today) / 86400000);
+  document.getElementById('countdownDays').textContent = Math.max(0, daysLeft);
+  const weekdays = ['周日','周一','周二','周三','周四','周五','周六'];
+  document.getElementById('headerDate').textContent = (now.getMonth()+1) + '月' + now.getDate() + '日 ' + weekdays[now.getDay()];
+  const streaks = Storage.getStreaks();
+  document.getElementById('streakCurrent').textContent = '连续 ' + streaks.current + ' 天';
+  document.getElementById('streakLongest').textContent = '最长 ' + streaks.longest + ' 天';
+}
+
+function renderPhaseBanner() {
+  const today = todayStr();
+  const phase = getCurrentPhase(today);
+  const dayNum = getPhaseDay(today, phase);
+  const progress = Math.min(100, Math.round((dayNum / phase.days) * 100));
+  document.getElementById('phaseName').textContent = phase.name;
+  document.getElementById('phaseDesc').textContent = phase.desc;
+  document.getElementById('phaseBar').style.width = progress + '%';
+  document.getElementById('phaseDays').textContent = 'Day ' + dayNum + ' / ' + phase.days;
+  const hoursContainer = document.getElementById('phaseHours');
+  hoursContainer.innerHTML = '';
+  for (const key in phase.hours) {
+    const hours = phase.hours[key];
+    if (hours > 0) {
+      const tag = document.createElement('span');
+      tag.className = 'phase-hour-tag';
+      tag.textContent = SUBJECTS[key].name + ' ' + hours + 'h';
+      tag.style.color = SUBJECTS[key].color;
+      tag.style.borderColor = SUBJECTS[key].color + '40';
+      hoursContainer.appendChild(tag);
+    }
+  }
+}
+
+function renderTodayTasks() {
+  const container = document.getElementById('todayTasks');
+  const today = todayStr();
+  const checkins = Storage.getCheckins();
+  const todayData = checkins[today] || { subjects: {} };
+  const tasks = getTodayTasks(today);
+  container.innerHTML = '';
+
+  if (!tasks || tasks.length === 0) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📅</div><div class="empty-state-text">今日无任务，休息一下吧</div></div>';
+    return;
+  }
+
+  tasks.forEach((task, idx) => {
+    const subj = SUBJECTS[task.subject];
+    const td = (todayData.subjects && todayData.subjects[task.id]) ? todayData.subjects[task.id] : {};
+    const checked = td.completed || false;
+    const partial = td.partial || false;
+    const actualHours = td.hours !== undefined ? td.hours : '';
+    const card = document.createElement('div');
+    card.className = 'task-card slide-in ' + (checked ? 'completed' : partial ? 'partial' : '');
+    card.style.animationDelay = (idx * 0.06) + 's';
+    card.setAttribute('data-subject', task.subject);
+
+    let html = '';
+    html += '<div class="task-header">';
+    html += '<span class="task-subject-tag">' + subj.icon + ' ' + task.subSubject + '</span>';
+    html += '<span class="task-time-badge">目标 ' + task.hours + 'h</span>';
+    html += '</div>';
+    html += '<div class="task-content">' + task.content + '</div>';
+    if (task.note) {
+      html += '<div class="task-note">💡 ' + task.note + '</div>';
+    }
+    html += '<div class="task-actions">';
+    html += '<button class="check-btn ' + (checked ? 'checked' : partial ? 'partial' : '') + '" data-task="' + task.id + '" data-subject="' + task.subject + '">';
+    html += checked ? '✓ 已完成' : partial ? '◐ 部分完成' : '○ 点击打卡';
+    html += '</button>';
+    html += '<input type="number" class="hours-input" placeholder="时" value="' + actualHours + '" data-task="' + task.id + '" min="0" max="12" step="0.5">';
+    html += '</div>';
+
+    card.innerHTML = html;
+    container.appendChild(card);
+  });
+
+  container.querySelectorAll('.check-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const taskId = this.dataset.task;
+      const checkins = Storage.getCheckins();
+      const today = todayStr();
+      if (!checkins[today]) checkins[today] = { subjects: {}, date: today };
+      if (!checkins[today].subjects) checkins[today].subjects = {};
+      const current = checkins[today].subjects[taskId] || {};
+      let newState;
+      if (!current.completed && !current.partial) {
+        newState = { completed: false, partial: true, hours: current.hours !== undefined ? current.hours : '' };
+      } else if (current.partial && !current.completed) {
+        newState = { completed: true, partial: false, hours: current.hours !== undefined ? current.hours : '' };
+      } else {
+        newState = { completed: false, partial: false, hours: current.hours !== undefined ? current.hours : '' };
+      }
+      checkins[today].subjects[taskId] = newState;
+      Storage.setCheckins(checkins);
+      updateStreak();
+      updateProgress();
+      renderTodayTasks();
+      renderSummary();
+      if (newState.completed) showToast('🎉 打卡成功！继续加油！');
+      else if (newState.partial) showToast('⏳ 标记部分完成');
+      else showToast('已取消打卡');
+    });
+  });
+
+  container.querySelectorAll('.hours-input').forEach(input => {
+    input.addEventListener('change', function() {
+      const taskId = this.dataset.task;
+      const checkins = Storage.getCheckins();
+      const today = todayStr();
+      if (!checkins[today]) checkins[today] = { subjects: {}, date: today };
+      if (!checkins[today].subjects) checkins[today].subjects = {};
+      if (!checkins[today].subjects[taskId]) checkins[today].subjects[taskId] = {};
+      checkins[today].subjects[taskId].hours = parseFloat(this.value) || 0;
+      Storage.setCheckins(checkins);
+      updateProgress();
+      renderSummary();
+    });
+  });
+}
+
+function renderSchedule() {
+  const container = document.getElementById('scheduleCard');
+  const schedule = getSchedule(todayStr());
+  let html = '<div class="schedule-title">⏰ 推荐作息安排</div>';
+  schedule.forEach(item => {
+    const subjColor = item.subject === 'rest' ? 'var(--text-tertiary)' : (SUBJECTS[item.subject] ? SUBJECTS[item.subject].color : 'var(--text-secondary)');
+    const subjName = item.subject === 'rest' ? '休息' : (SUBJECTS[item.subject] ? SUBJECTS[item.subject].name : item.subject);
+    html += '<div class="schedule-item">';
+    html += '<span class="schedule-time">' + item.time + '</span>';
+    html += '<span class="schedule-content">' + item.content + '</span>';
+    html += '<span class="schedule-subject" style="color:' + subjColor + ';border-color:' + subjColor + '30">' + subjName + '</span>';
+    html += '</div>';
+  });
+  container.innerHTML = html;
+}
+
+function renderSummary() {
+  const container = document.getElementById('summaryCard');
+  const today = todayStr();
+  const checkins = Storage.getCheckins();
+  const todayData = checkins[today] || { subjects: {} };
+  const tasks = getTodayTasks(today);
+
+  let completed = 0, partial = 0, totalHours = 0, targetHours = 0;
+  tasks.forEach(t => {
+    targetHours += t.hours;
+    const td = (todayData.subjects && todayData.subjects[t.id]) ? todayData.subjects[t.id] : null;
+    if (td && td.completed) completed++;
+    else if (td && td.partial) partial++;
+    if (td && td.hours) totalHours += parseFloat(td.hours) || 0;
+  });
+
+  const pct = tasks.length > 0 ? Math.round((completed / tasks.length) * 100) : 0;
+  let html = '';
+  html += '<div class="summary-row"><span class="summary-label">任务完成度</span>';
+  html += '<span class="summary-value" style="color:' + (pct>=80?'var(--positive)':pct>=50?'var(--warning)':'var(--danger)') + '">' + completed + '/' + tasks.length + ' (' + pct + '%)</span></div>';
+  html += '<div class="summary-row"><span class="summary-label">已记录时长</span><span class="summary-value">' + totalHours.toFixed(1) + 'h / ' + targetHours + 'h</span></div>';
+  html += '<div class="summary-row"><span class="summary-label">部分完成</span><span class="summary-value" style="color:var(--warning)">' + partial + ' 项</span></div>';
+  container.innerHTML = html;
+}
+
+function updateStreak() {
+  const checkins = Storage.getCheckins();
+  const today = new Date();
+  let current = 0;
+  for (let i = 0; i < 200; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = fmtDate(d);
+    const dayData = checkins[ds];
+    const hasCheckin = dayData && dayData.subjects && Object.values(dayData.subjects).some(s => s.completed || s.partial);
+    if (hasCheckin) current++;
+    else if (i > 0) break;
+  }
+  let longest = 0, temp = 0;
+  const allDates = Object.keys(checkins).sort();
+  for (const ds of allDates) {
+    const dayData = checkins[ds];
+    const hasCheckin = dayData && dayData.subjects && Object.values(dayData.subjects).some(s => s.completed || s.partial);
+    if (hasCheckin) { temp++; longest = Math.max(longest, temp); }
+    else temp = 0;
+  }
+  const streaks = Storage.getStreaks();
+  Storage.setStreaks({ current, longest: Math.max(streaks.longest, longest), last: fmtDate(today) });
+  renderHeader();
+}
+
+function updateProgress() {
+  const checkins = Storage.getCheckins();
+  const progress = { math:{hours:0}, english:{hours:0}, politics:{hours:0}, major:{hours:0}, fitness:{hours:0} };
+  for (const data of Object.values(checkins)) {
+    if (!data.subjects) continue;
+    for (const taskId in data.subjects) {
+      const task = data.subjects[taskId];
+      if (task && (task.completed || task.partial)) {
+        const h = parseFloat(task.hours) || 0;
+        if (taskId.indexOf('math') === 0) progress.math.hours += h;
+        else if (taskId.indexOf('english') === 0) progress.english.hours += h;
+        else if (taskId.indexOf('politics') === 0) progress.politics.hours += h;
+        else if (taskId.indexOf('major') === 0) progress.major.hours += h;
+        else if (taskId.indexOf('fitness') === 0) progress.fitness.hours += h;
+      }
+    }
+  }
+  Storage.setProgress(progress);
+}
+
+function renderProgress() {
+  const progress = Storage.getProgress();
+  const checkins = Storage.getCheckins();
+  const totalDays = Object.keys(checkins).length;
+  const totalHours = Object.values(progress).reduce((s, p) => s + (p.hours || 0), 0);
+  const overallPct = Math.min(100, Math.round((totalDays / 154) * 100));
+  document.getElementById('overallPercent').textContent = overallPct + '%';
+  document.getElementById('overallBar').style.width = overallPct + '%';
+  document.getElementById('overallDetail').textContent = '已学 ' + totalDays + ' 天 / 共 154 天';
+  document.getElementById('overallHours').textContent = '累计 ' + totalHours.toFixed(1) + ' 小时';
+
+  const grid = document.getElementById('progressGrid');
+  grid.innerHTML = '';
+  const items = [
+    { key:'math', label:'数学三', target:500 },
+    { key:'english', label:'英语一', target:300 },
+    { key:'politics', label:'政治', target:200 },
+    { key:'major', label:'专业课', target:250 }
+  ];
+  items.forEach((item, idx) => {
+    const p = progress[item.key];
+    const pct = Math.min(100, Math.round((p.hours / item.target) * 100));
+    const subj = SUBJECTS[item.key];
+    const card = document.createElement('div');
+    card.className = 'progress-card slide-in';
+    card.style.animationDelay = (idx * 0.1) + 's';
+    card.setAttribute('data-subject', item.key);
+    card.innerHTML = '<div class="progress-card-label">' + subj.icon + ' ' + item.label + '</div><div class="progress-card-value">' + pct + '%</div><div class="progress-card-unit">' + p.hours.toFixed(1) + 'h / ' + item.target + 'h</div><div class="progress-card-bar"><div class="progress-card-bar-fill" style="width:' + pct + '%"></div></div>';
+    grid.appendChild(card);
+  });
+
+  const phaseList = document.getElementById('phaseProgressList');
+  phaseList.innerHTML = '';
+  PHASES.forEach((phase, idx) => {
+    const today = todayStr();
+    let pct = 0;
+    if (today >= phase.end) pct = 100;
+    else if (today >= phase.start) {
+      const dayNum = getPhaseDay(today, phase);
+      pct = Math.round((dayNum / phase.days) * 100);
+    }
+    const isCurrent = today >= phase.start && today <= phase.end;
+    const card = document.createElement('div');
+    card.className = 'stats-card slide-in';
+    card.style.animationDelay = (idx * 0.08) + 's';
+    card.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-size:14px;font-weight:700;color:' + (isCurrent?'var(--text-accent)':'var(--text-primary)') + '">' + phase.name + '</span><span style="font-size:12px;color:var(--text-secondary);font-weight:600">' + pct + '%</span></div><div style="height:8px;background:var(--bg-primary);border-radius:4px;overflow:hidden;margin-bottom:8px;"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,' + (isCurrent?'var(--text-accent),#ff8c00':'var(--text-tertiary),var(--text-secondary)') + ');border-radius:4px;transition:width 0.8s;"></div></div><div style="font-size:11px;color:var(--text-tertiary)">' + phase.start + ' ~ ' + phase.end + ' · ' + phase.desc + '</div>';
+    phaseList.appendChild(card);
+  });
+}
+
+function renderStats() {
+  const checkins = Storage.getCheckins();
+  const today = new Date();
+
+  const grid = document.getElementById('heatmapGrid');
+  grid.innerHTML = '';
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = fmtDate(d);
+    const dayData = checkins[ds];
+    const tasks = dayData && dayData.subjects ? Object.values(dayData.subjects) : [];
+    const completed = tasks.filter(t => t.completed).length;
+    const total = tasks.length || 1;
+    const ratio = completed / total;
+    const cell = document.createElement('div');
+    cell.className = 'heatmap-cell';
+    if (i === 0) cell.classList.add('today');
+    if (ratio >= 0.8) cell.classList.add('level-4');
+    else if (ratio >= 0.6) cell.classList.add('level-3');
+    else if (ratio >= 0.3) cell.classList.add('level-2');
+    else if (ratio > 0) cell.classList.add('level-1');
+    cell.title = ds + ': ' + completed + '/' + total + ' 完成';
+    grid.appendChild(cell);
+  }
+
+  const weekChart = document.getElementById('weekChart');
+  weekChart.innerHTML = '';
+  const weekdays = ['一','二','三','四','五','六','日'];
+  const maxH = 10;
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = fmtDate(d);
+    const dayData = checkins[ds];
+    let hours = 0;
+    if (dayData && dayData.subjects) { 
+      for (const t of Object.values(dayData.subjects)) hours += parseFloat(t.hours) || 0; 
+    }
+    const h = Math.min(100, (hours / maxH) * 100);
+    const isToday = i === 0;
+    const group = document.createElement('div');
+    group.className = 'chart-bar-group';
+    group.innerHTML = '<div class="chart-bar" style="height:' + Math.max(h, 3) + '%;background:' + (isToday ? 'var(--text-accent)' : 'var(--text-tertiary)') + ';">' + (hours > 0 ? '<span class="chart-bar-value">' + hours.toFixed(1) + 'h</span>' : '') + '</div><span class="chart-bar-label" style="color:' + (isToday ? 'var(--text-accent)' : '') + ';font-weight:' + (isToday ? '700' : '600') + '">' + weekdays[(d.getDay() + 6) % 7] + '</span>';
+    weekChart.appendChild(group);
+  }
+
+  const card = document.getElementById('subjectTimeCard');
+  const progress = Storage.getProgress();
+  const totalH = Object.values(progress).reduce((s, p) => s + (p.hours || 0), 0);
+  let html = '';
+  for (const key in SUBJECTS) {
+    if (key === 'fitness') continue;
+    const subj = SUBJECTS[key];
+    const h = progress[key] ? progress[key].hours : 0;
+    const pct = totalH > 0 ? Math.round((h / totalH) * 100) : 0;
+    html += '<div class="subject-time-row"><span class="subject-time-icon">' + subj.icon + '</span><div class="subject-time-info"><div class="subject-time-header"><span>' + subj.name + '</span><span>' + h.toFixed(1) + 'h (' + pct + '%)</span></div><div class="subject-time-bar-bg"><div class="subject-time-bar-fill" style="width:' + pct + '%;background:' + subj.color + '"></div></div></div></div>';
+  }
+  card.innerHTML = html || '<div class="empty-state"><div class="empty-state-icon">📊</div><div class="empty-state-text">暂无数据，开始打卡吧！</div></div>';
+}
+
+let calYear = 2026, calMonth = 6;
+function renderCalendar() {
+  const grid = document.getElementById('calGrid');
+  const checkins = Storage.getCheckins();
+  document.getElementById('calMonth').textContent = calYear + '年' + (calMonth + 1) + '月';
+  grid.innerHTML = '';
+  const weekdays = ['日','一','二','三','四','五','六'];
+  weekdays.forEach(w => { const el = document.createElement('div'); el.className = 'cal-weekday'; el.textContent = w; grid.appendChild(el); });
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const prevDays = new Date(calYear, calMonth, 0).getDate();
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const el = document.createElement('div');
+    el.className = 'cal-day other-month';
+    el.textContent = prevDays - i;
+    grid.appendChild(el);
+  }
+  const today = todayStr();
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = calYear + '-' + String(calMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    const dayData = checkins[ds];
+    const tasks = dayData && dayData.subjects ? Object.values(dayData.subjects) : [];
+    const completed = tasks.filter(t => t.completed).length;
+    const total = tasks.length;
+    const hasPartial = tasks.some(t => t.partial && !t.completed);
+    const el = document.createElement('div');
+    el.className = 'cal-day';
+    if (ds === today) el.classList.add('today');
+    if (completed > 0 && completed === total && total > 0) el.classList.add('checked');
+    else if (hasPartial || (completed > 0 && completed < total)) el.classList.add('partial');
+    el.innerHTML = d + '<div class="cal-day-dot"></div>';
+    el.addEventListener('click', () => {
+      if (dayData && dayData.subjects && Object.keys(dayData.subjects).length > 0) {
+        let html = '';
+        for (const k in dayData.subjects) {
+          const v = dayData.subjects[k];
+          const status = v.completed ? '✅ 完成' : v.partial ? '◐ 部分' : '○ 未做';
+          html += '<div class="modal-task-item"><span class="modal-task-status">' + status + '</span><span class="modal-task-name">' + k + '</span><span class="modal-task-hours">' + (v.hours || 0) + 'h</span></div>';
+        }
+        openModal(ds + ' 打卡详情', html);
+      } else {
+        showToast(ds + ' 未打卡');
+      }
+    });
+    grid.appendChild(el);
+  }
+  const totalCells = firstDay + daysInMonth;
+  const remaining = 42 - totalCells;
+  for (let d = 1; d <= remaining; d++) {
+    const el = document.createElement('div');
+    el.className = 'cal-day other-month';
+    el.textContent = d;
+    grid.appendChild(el);
+  }
+}
+
+function generateDemoData() {
+  const checkins = {};
+  const today = new Date();
+  for (let i = 12; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const ds = fmtDate(d);
+    const tasks = getTodayTasks(ds);
+    checkins[ds] = { subjects: {}, date: ds };
+    tasks.forEach(task => {
+      const r = Math.random();
+      if (r > 0.2) {
+        checkins[ds].subjects[task.id] = {
+          completed: r > 0.5,
+          partial: r <= 0.5,
+          hours: task.hours * (0.5 + Math.random() * 0.8)
+        };
+      }
+    });
+  }
+  Storage.setCheckins(checkins);
+  updateProgress();
+  updateStreak();
+  showToast('示例数据已生成！');
+}
+
+function exportData() {
+  const data = {
+    checkins: Storage.getCheckins(),
+    progress: Storage.getProgress(),
+    streaks: Storage.getStreaks(),
+    exportDate: new Date().toISOString(),
+    version: '2.0'
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kaoyan_backup_' + fmtDate(new Date()) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📥 数据已导出！');
+}
+
+function importData(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.checkins) Storage.setCheckins(data.checkins);
+      if (data.progress) Storage.setProgress(data.progress);
+      if (data.streaks) Storage.setStreaks(data.streaks);
+      showToast('📤 数据导入成功！');
+      init();
+    } catch (err) {
+      showToast('❌ 文件格式错误');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ==================== 事件绑定 ====================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+    if (this.dataset.tab === 'progress') renderProgress();
+    if (this.dataset.tab === 'stats') renderStats();
+    if (this.dataset.tab === 'calendar') renderCalendar();
+  });
+});
+
+document.getElementById('calPrev').addEventListener('click', () => {
+  calMonth--;
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+});
+document.getElementById('calNext').addEventListener('click', () => {
+  calMonth++;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  renderCalendar();
+});
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+document.getElementById('btnExport').addEventListener('click', exportData);
+document.getElementById('btnImport').addEventListener('click', () => document.getElementById('fileImport').click());
+document.getElementById('fileImport').addEventListener('change', e => { if (e.target.files[0]) importData(e.target.files[0]); });
+document.getElementById('btnDemo').addEventListener('click', generateDemoData);
+document.getElementById('btnClear').addEventListener('click', () => {
+  if (confirm('⚠️ 确定要清空所有打卡数据吗？此操作不可恢复！')) {
+    Storage.clearAll();
+    showToast('🗑️ 所有数据已清空');
+    init();
+  }
+});
+
+function init() {
+  renderHeader();
+  renderPhaseBanner();
+  renderTodayTasks();
+  renderSchedule();
+  renderSummary();
+}
+
+const existing = Storage.getCheckins();
+if (Object.keys(existing).length === 0) {
+  generateDemoData();
+}
+
+init();
+</script>
+</body>
+</html>
